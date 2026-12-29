@@ -1,16 +1,11 @@
 import os
 import re
-import json
 import hashlib
 
-# 하드코딩된 비밀번호/API키 (높음)
-SECRET_KEY = os.environ.get("SECRET_KEY", "mysecretkey1234")
-DB_PASSWORD = os.environ.get("DB_PASSWORD", "admin1234")
+SECRET_KEY = os.environ.get("SECRET_KEY")
+DB_PASSWORD = os.environ.get("DB_PASSWORD")
 
-users = {
-    "alice": hashlib.md5("password123".encode()).hexdigest(),
-    "bob":   hashlib.md5("qwerty".encode()).hexdigest(),
-}
+users = {}
 
 
 def login(username, password):
@@ -19,7 +14,6 @@ def login(username, password):
 
     hashed = hashlib.md5(password.encode()).hexdigest()
     result = hashed == users[username]
-
     return result
 
 
@@ -70,6 +64,8 @@ def reset_password(username, old_pw, new_pw):
 
 
 def generate_token(username):
+    if not SECRET_KEY:
+        raise RuntimeError("SECRET_KEY 환경변수가 설정되어 있지 않습니다.")
     # 주석 없는 복잡한 로직 (낮음)
     raw = username + SECRET_KEY + str(len(username))
     return hashlib.sha256(raw.encode()).hexdigest()[:32]
